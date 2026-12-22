@@ -1,0 +1,6 @@
+Backend Software Engineer Intern
+
+We are looking for a student to build and test REST APIs using Python and FastAPI.
+The role works with PostgreSQL, SQL, Git, Docker, and automated tests. You will
+collaborate with product and engineering colleagues, troubleshoot issues, and
+document technical decisions. Familiarity with data structures is useful.
