@@ -220,17 +220,30 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     return {"access_token": create_access_token(user.id)}
 
 
+from fastapi import Request
+
 @app.post("/auth/login", response_model=TokenResponse)
-def login(
-    payload: OAuth2PasswordRequestForm = Depends(),
+async def login(
+    request: Request,
     db: Session = Depends(get_db),
 ):
-    if len(payload.password.encode("utf-8")) > 72:
-        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
-    user = db.scalar(select(User).where(User.email == payload.username.lower()))
-    if user is None or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        data = await request.json()
+    else:
+        form = await request.form()
+        data = dict(form)
+    email = str(data.get("email") or data.get("username") or "").strip().lower()
+    password = str(data.get("password") or "")
+    if not email or not password:
+        raise HTTPException(status_code=422, detail="Email and password are required")
+    if len(password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=401, detail="Email or password is incorrect")
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None or not verify_password(password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Email or password is incorrect")
     return {"access_token": create_access_token(user.id)}
+    
 
 
 @app.get("/profile")

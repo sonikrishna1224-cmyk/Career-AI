@@ -197,9 +197,9 @@ function AuthPage({ mode }: { mode: "login" | "signup" }) {
     try {
       const path = signup ? "/auth/register" : "/auth/login";
       const body = signup
-        ? { email: String(form.get("email")), password: String(form.get("password")), full_name: String(form.get("full_name")) }
+        ? JSON.stringify({ email: String(form.get("email")), password: String(form.get("password")), full_name: String(form.get("full_name")) })
         : new URLSearchParams({ username: String(form.get("email")), password: String(form.get("password")) });
-      const result = await api<{ access_token: string }>(path, { method: "POST", body: JSON.stringify(body) });
+      const result = await api<{ access_token: string }>(path, { method: "POST", body });
       signIn(result.access_token);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Account request failed.");

@@ -46,6 +46,28 @@ def register(client: TestClient, email="student@example.com"):
     return response.json()["access_token"]
 
 
+def test_auth_accepts_frontend_request_formats(client: TestClient):
+    registration = client.post(
+        "/auth/register",
+        json={"email": "student@example.com", "password": "StrongPassword!123", "full_name": "Ari Student"},
+    )
+    assert registration.status_code == 201
+
+    form_login = client.post(
+        "/auth/login",
+        data={"username": "student@example.com", "password": "StrongPassword!123"},
+    )
+    json_login = client.post(
+        "/auth/login",
+        json={"email": "student@example.com", "password": "StrongPassword!123"},
+    )
+
+    assert form_login.status_code == 200
+    assert json_login.status_code == 200
+    assert form_login.json()["access_token"]
+    assert json_login.json()["access_token"]
+
+
 def sample_docx():
     document = Document()
     for line in [
